@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>hero—kit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="lantern/lantern.css">
+  <!-- Before first paint, so a remembered lit lantern never flashes white -->
+  <script>try{if(localStorage.getItem('hero-kit-lantern')==='1'){const d=document.documentElement;d.classList.add('night');d.style.setProperty('--night','100%');d.style.setProperty('--night-ink','100%')}}catch{}</script>
+  <script type="importmap">{"imports":{"three":"./lantern/vendor/three.module.min.js"}}</script>
+  <link rel="preload" href="lantern/assets/blue.glb" as="fetch" crossorigin>
+</head>
+<body>
+  <main class="hero">
+    <header class="nav">
+      <a class="nav__brand" href="./">hero—kit</a>
+      <nav class="nav__links" aria-label="Main">
+        <a href="#about">about</a>, <a href="#services">services</a>, <a href="#work">work</a>, <a href="#contact">contact</a>
+      </nav>
+      <!-- Placeholder links: swap each # for the real profile URL. -->
+      <nav class="nav__social" aria-label="Social">
+        <a href="#" aria-label="ig, Instagram">ig</a>, <a href="#" aria-label="tw, Twitter">tw</a>, <a href="#" aria-label="fb, Facebook">fb</a>, <a href="#" aria-label="yt, YouTube">yt</a>
+      </nav>
+    </header>
+
+    <h1 class="wordmark" data-cast>Hero</h1>
+
+    <div class="photo">
+      <img src="assets/portrait.jpg" width="4096" height="4096" fetchpriority="high"
+           alt="Profile of a person with a pearl earring and a ribbed roll-neck, against an orange background">
+    </div>
+  </main>
+
+  <script type="module">
+    import { mountLantern } from './lantern/lantern.js';
+    import settings from './lantern-settings.js';
+    // /?tune opens the control panel and uses the values saved in this browser.
+    const tune = new URLSearchParams(location.search).has('tune') && await import('./controls.js');
+    let panel;
+    const lantern = window.lantern = mountLantern({
+      ...settings,
+      storageKey: 'hero-kit-lantern',
+      breakpoint: 768,
+      // Normal rope length and size: the flame sits level with the face.
+      place: ({ width, height }) => {
+        const photo = document.querySelector('.photo').offsetTop;
+        if (width < 768) return { wire: photo - 4, height: Math.min(150, height * .2) };
+        const size = Math.min(height * .42, width * .25);
+        return { wire: Math.max(60, photo + (height - photo) * .2 - size * .6), height: size };
+      },
+      onChange: () => panel?.refresh(),
+    });
+    if (tune) { lantern.set(tune.savedSettings()); panel = tune.mountControls(lantern, settings); }
+  </script>
+</body>
+</html>

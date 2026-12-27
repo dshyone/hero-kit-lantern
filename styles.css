@@ -1,0 +1,104 @@
+/* Figma: BrandKit—Hero Headers, node 837:69 (1280 × 720 frame). */
+:root { color-scheme: light;
+  /* --night runs 0% to 100% as the lantern is lit (lantern/lantern.js) */
+  --black: color-mix(in oklab, #000, #fff1da var(--night-ink));
+  --white: color-mix(in oklab, #fff, #0b0908 var(--night));
+  --inset: 32px;       /* text edge */
+  --frame: 8px;        /* photo edge and photo radius */
+  /* 370px on the 1280 × 720 frame, limited by whichever side is tighter */
+  --wordmark: max(120px, min(28.906vw, 51.389svh));
+}
+
+:root.night { color-scheme: dark; }
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--white);
+  color: var(--black);
+  font-family: Poppins, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  padding-bottom: var(--frame);
+  overflow: hidden;
+}
+
+/* Nav */
+.nav {
+  position: relative;  /* above the lantern's darkness, so the menu is always readable */
+  z-index: 30;
+  pointer-events: none;  /* taps between the links reach the lantern behind */
+  color: color-mix(in oklab, #000, #c9b797 var(--night-ink));
+  display: grid;
+  grid-template-columns: 68.01% 1fr auto;
+  padding: 19px var(--inset) 0;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+}
+
+.nav a {
+  pointer-events: auto;
+  position: relative;
+  color: inherit;
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+.nav__brand { justify-self: start; }  /* only the text is the link, not the whole column */
+/* Taller hit area without moving the text */
+.nav a::after { content: ""; position: absolute; inset: -13px -2px; }
+.nav a:focus-visible { outline: 2px solid; outline-offset: 3px; border-radius: 2px; }
+@media (hover: hover) { .nav a:hover { text-decoration: underline; } }
+
+/* Wordmark: the em values cancel the font's built-in space, so the px
+   values are the visible gaps to the nav, the left edge and the photo. */
+.wordmark {
+  margin: calc(30px - 0.154em) 0 calc(22px - 0.1486em) calc(var(--inset) - 0.0757em);
+  font-size: var(--wordmark);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.08em;
+  white-space: nowrap;
+}
+
+/* Photo: takes whatever height is left */
+.photo {
+  position: relative;
+  flex: 1 0 200px;
+  margin: 0 var(--frame);
+  border-radius: var(--frame);
+  overflow: hidden;
+}
+.photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);  /* mirrored in the design */
+}
+
+@media (max-width: 767px) {
+  :root {
+    --inset: 16px;
+    --wordmark: max(120px, min(46vw, 51.389svh));
+  }
+  .nav {
+    grid-template-columns: 1fr auto;
+    row-gap: 14px;
+    font-size: 14px;
+    line-height: 21px;
+  }
+  .nav__social { grid-area: 1 / 2; }
+  .nav__links { grid-area: 2 / 1 / auto / -1; }
+  .nav a::after { inset: -7px -2px; }
+  .photo img { object-position: 25% 50%; }  /* keep the whole face in the tall crop */
+}
